@@ -1,0 +1,18 @@
+# Rust build artifacts
+target/
+
+# macOS
+.DS_Store
+
+# Editor temp files
+*.rs.bk
+*.swp
+*~
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Codegraph index cache
+.codegraph/
