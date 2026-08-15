@@ -1,4 +1,6 @@
 use clap::{Parser, Subcommand};
+use crate::diff::engine;
+use crate::image::reader;
 
 #[derive(Parser)]
 #[command(name = "dockerdiff", about = "Docker image incremental update tool")]
@@ -45,11 +47,23 @@ impl Args {
         match self.command {
             Command::Diff { base, target, output } => {
                 println!("[diff] base={base}, target={target}, output={output}");
-                println!("  (not yet implemented)");
+                let base_image = reader::parse_image(&base)?;
+                let target_image = reader::parse_image(&target)?;
+                let delta = engine::generate_delta(base_image, target_image)?;
+                std::fs::write(&output, delta.to_bytes())?;
+                println!("Delta package written to {}", output);
+
             }
             Command::Patch { base, delta, output } => {
-                println!("[patch] base={base}, delta={delta}, output={output}");
-                println!("  (not yet implemented)");
+                let base_image = reader::parse_image(&base)?;
+                let delta_bytes = std::fs::read(&delta)?;
+                let delta_package = crate::diff::format::DeltaPackage::from_bytes(&delta_bytes)?;
+                crate::patch::applier::apply_delta(
+                    &base_image,
+                    delta_package,
+                    std::path::Path::new(&output),
+                )?;
+                println!("Patched image written to {}", output);
             }
         }
         Ok(())
