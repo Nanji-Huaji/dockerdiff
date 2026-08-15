@@ -23,9 +23,19 @@ pub struct FileEntry {
     pub path: String,
     pub size: u64,
     pub sha256: Vec<u8>,
+    /// Raw file content (empty for directories).
+    pub content: Vec<u8>,
+    /// Full POSIX mode: 高 4 位是文件类型位（S_IFDIR/S_IFREG），低 12 位是权限位。
     pub mode: u32,
     /// Which layer this file first appeared in (bottom=0).
     pub layer_idx: usize,
+}
+
+impl FileEntry {
+    /// 是否目录：取 mode 的文件类型位（0o170000 = S_IFMT），与 0o040000（S_IFDIR）比较。
+    pub fn is_dir(&self) -> bool {
+        self.mode & 0o170000 == 0o040000
+    }
 }
 
 // ── Manifest ────────────────────────────────────────────
